@@ -4,33 +4,48 @@ import { mockResult } from './mockData'
 
 export default function App() {
   const [image, setImage] = useState(null)
+  const [file, setFile] = useState(null)
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
   const [selected, setSelected] = useState(null)
   const [error, setError] = useState('')
 
-  function handleFile(e) {
-    const file = e.target.files[0]
-    if (!file) return
-    setImage(URL.createObjectURL(file))
-    setResult(null)
-    setSelected(null)
-    setError('')
-  }
+function handleFile(e) {
+  const f = e.target.files[0]
+  if (!f) return
+  setFile(f)
+  setImage(URL.createObjectURL(f))
+  setResult(null)
+  setSelected(null)
+  setError('')
+}
 
-  async function analyze() {
-    setLoading(true)
-    setError('')
-    try {
-      // TODO: replace with the real AI call later
-      await new Promise((r) => setTimeout(r, 1500))
-      setResult(mockResult)
-    } catch (err) {
-      setError('Something went wrong. Please try again.')
-    } finally {
-      setLoading(false)
-    }
+async function analyze() {
+  setLoading(true)
+  setError('')
+  try {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result.split(',')[1])
+      reader.onerror = () => reject(new Error('Could not read the photo'))
+      reader.readAsDataURL(file)
+    })
+
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: base64, mimeType: file.type }),
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'Request failed')
+    setResult(data)
+  } catch (err) {
+    console.error(err)
+    setError('Something went wrong. Please try again.')
+  } finally {
+    setLoading(false)
   }
+}
 
   return (
     <div className="app">
