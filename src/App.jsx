@@ -117,9 +117,9 @@ useEffect(() => {
       )}
       
       {image && !loading && (
-      <button className="secondary" onClick={reset}>
-      Try another photo
-      </button>
+        <button className="btn-add" onClick={reset}>
+          + Add another photo
+        </button>
       )}
 
       {error && <p className="error">{error}</p>}
@@ -140,6 +140,18 @@ useEffect(() => {
             </div>
           ))}
 
+          {result.material_breakdown?.length > 0 && (
+  <>
+              <h2>Material analysis</h2>
+              {result.material_breakdown.map((m, i) => (
+                <div className="card" key={i}>
+                  <h3>{m.material_type}</h3>
+                  <p>{m.item_count} item(s) · ~{m.total_weight_g} g · Recyclable: <strong>{m.recyclable}</strong></p>
+                  <p className="note">{m.insight}</p>
+                </div>
+              ))}
+            </>
+          )}
           <h2>Project ideas</h2>
           {result.projects.map((p, i) => (
             <div className="card clickable" key={i} onClick={() => setSelected(selected === i ? null : i)}>

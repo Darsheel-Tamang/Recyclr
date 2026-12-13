@@ -200,3 +200,30 @@ button { font-family: inherit; }
 .error { color: #b3261e; }
 
 ::selection { background: #c8e6c9; color: #0f3d2e; }
+
+/* ===== Add another photo button ===== */
+.btn-add {
+  display: block;
+  margin: 16px auto 0;
+  padding: 12px 28px;
+  font-family: "Poppins", sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--green), #43a047);
+  border: none;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.btn-add:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(46, 125, 50, 0.35);
+}
+
+.btn-add:active {
+  transform: scale(0.97);
+}
