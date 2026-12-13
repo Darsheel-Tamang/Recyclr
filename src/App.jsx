@@ -1,6 +1,16 @@
 import { useState } from 'react'
 import './App.css'
-import { mockResult } from './mockData'
+
+async function toBase64(file) {
+  const bitmap = await createImageBitmap(file)
+  const max = 1024
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  return canvas.toDataURL('image/jpeg', 0.8).split(',')[1]
+}
 
 export default function App() {
   const [image, setImage] = useState(null)
@@ -10,42 +20,38 @@ export default function App() {
   const [selected, setSelected] = useState(null)
   const [error, setError] = useState('')
 
-function handleFile(e) {
-  const f = e.target.files[0]
-  if (!f) return
-  setFile(f)
-  setImage(URL.createObjectURL(f))
-  setResult(null)
-  setSelected(null)
-  setError('')
-}
-
-async function analyze() {
-  setLoading(true)
-  setError('')
-  try {
-    const base64 = await new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(reader.result.split(',')[1])
-      reader.onerror = () => reject(new Error('Could not read the photo'))
-      reader.readAsDataURL(file)
-    })
-
-    const res = await fetch('/api/analyze', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: base64, mimeType: file.type }),
-    })
-    const data = await res.json()
-    if (!res.ok) throw new Error(data.error || 'Request failed')
-    setResult(data)
-  } catch (err) {
-    console.error(err)
-    setError('Something went wrong. Please try again.')
-  } finally {
-    setLoading(false)
+  function handleFile(e) {
+    const f = e.target.files[0]
+    if (!f) return
+    setFile(f)
+    setImage(URL.createObjectURL(f))
+    setResult(null)
+    setSelected(null)
+    setError('')
   }
-}
+
+  async function analyze() {
+    if (!file) return
+    setLoading(true)
+    setError('')
+    try {
+      const base64 = await toBase64(file)
+
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: base64, mimeType: 'image/jpeg' }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Request failed')
+      setResult(data)
+    } catch (err) {
+      console.error(err)
+      setError('Something went wrong. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="app">
