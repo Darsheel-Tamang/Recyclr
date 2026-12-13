@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 
 async function toBase64(file) {
@@ -20,15 +20,33 @@ export default function App() {
   const [selected, setSelected] = useState(null)
   const [error, setError] = useState('')
 
-  function handleFile(e) {
-    const f = e.target.files[0]
-    if (!f) return
-    setFile(f)
-    setImage(URL.createObjectURL(f))
-    setResult(null)
-    setSelected(null)
-    setError('')
+function loadFile(f) {
+  if (!f) return
+  setFile(f)
+  setImage(URL.createObjectURL(f))
+  setResult(null)
+  setSelected(null)
+  setError('')
+}
+
+function handleFile(e) {
+  loadFile(e.target.files[0])
+}
+
+useEffect(() => {
+  function handlePaste(e) {
+    const items = e.clipboardData?.items || []
+    for (const item of items) {
+      if (item.type.startsWith('image/')) {
+        loadFile(item.getAsFile())
+        e.preventDefault()
+        break
+      }
+    }
   }
+  window.addEventListener('paste', handlePaste)
+  return () => window.removeEventListener('paste', handlePaste)
+}, [])
 
   async function analyze() {
     if (!file) return
@@ -59,7 +77,7 @@ export default function App() {
       <p className="tagline">Snap your household waste. Get something useful to make.</p>
 
       <label className="upload">
-        {image ? <img src={image} alt="Your items" /> : <span>📷 Tap to upload a photo</span>}
+        {image ? <img src={image} alt="Your items" /> : <span>📷 Tap to upload a photo, or paste one with Ctrl+V</span>}
         <input type="file" accept="image/*" onChange={handleFile} hidden />
       </label>
 
@@ -97,7 +115,7 @@ export default function App() {
                   <p><strong>Uses:</strong> {p.materials_used.join(', ')}</p>
                   <p><strong>Tools:</strong> {p.extra_tools.join(', ')}</p>
                   <ol>{p.steps.map((s, j) => <li key={j}>{s}</li>)}</ol>
-                  <p className="warning">⚠️ {p.safety}</p>
+                  <p className="warning"> {p.safety}</p>
                 </div>
               )}
             </div>
