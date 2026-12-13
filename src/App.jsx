@@ -27,6 +27,7 @@ export default function App() {
   const [selected, setSelected] = useState(null)
   const [error, setError] = useState('')
   const [msgIndex, setMsgIndex] = useState(0)
+  const [moreLoading, setMoreLoading] = useState(false)
 
 useEffect(() => {
   if (!loading) {
@@ -75,6 +76,33 @@ useEffect(() => {
   window.addEventListener('paste', handlePaste)
   return () => window.removeEventListener('paste', handlePaste)
 }, [])
+
+  async function moreIdeas() {
+    if (!file || !result) return
+    setMoreLoading(true)
+    setError('')
+    try {
+      const base64 = await toBase64(file)
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          image: base64,
+          mimeType: 'image/jpeg',
+          avoid: result.projects.map((p) => p.title),
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Request failed')
+      setResult((prev) => ({ ...prev, projects: data.projects }))
+      setSelected(null)
+    } catch (err) {
+      console.error(err)
+      setError('Could not get new ideas. Please try again.')
+    } finally {
+      setMoreLoading(false)
+    }
+  }
 
   async function analyze() {
     if (!file) return
@@ -186,6 +214,9 @@ useEffect(() => {
     )}
   </div>
 ))}
+          <button className="btn-add" onClick={moreIdeas} disabled={moreLoading}>
+            {moreLoading ? 'Finding new ideas...' : '🔄 Show me different ideas'}
+          </button>
         </>
       )}
     </div>
