@@ -130,11 +130,25 @@ useEffect(() => {
 
   return (
     <div className="app">
-      <h1>♻️ Recyclr</h1>
-      <p className="tagline">Snap your household waste. Get something useful to make.</p>
+      <h1 className="brand">
+        <img src="/recyclr-logo.png" alt="Recyclr" />
+      </h1>
+      <p className="headline">Snap it. Sort it. Make it.</p>
+      <p className="tagline">Show us your household waste and we will find something fun to build.</p>
 
       <label className="upload">
-        {image ? <img src={image} alt="Your items" /> : <span>📷 Tap to upload a photo, or paste one with Ctrl+V</span>}
+        {image ? (
+          <img src={image} alt="Your items" />
+        ) : (
+          <div className="upload-empty">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
+            <span className="upload-title">Add a photo</span>
+            <span className="upload-sub">or paste one with Ctrl+V</span>
+          </div>
+        )}
         <input type="file" accept="image/*" onChange={handleFile} hidden />
       </label>
 
