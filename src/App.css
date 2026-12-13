@@ -139,7 +139,7 @@ body::after {
 }h1 {
   height: 200px;
   margin: 0 auto;
-  background: url("/recyclr-logo.jpeg") center / contain no-repeat;
+  background: url("/recyclr-logo.png") center / contain no-repeat;
   mix-blend-mode: multiply;
   text-indent: 100%;
   white-space: nowrap;
