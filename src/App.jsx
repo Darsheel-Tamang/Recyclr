@@ -154,16 +154,34 @@ useEffect(() => {
             </>
           )}
           <h2>Project ideas</h2>
-          {result.projects.map((p, i) => (
+{result.projects.map((p, i) => (
   <div className="card clickable" key={i} onClick={() => setSelected(selected === i ? null : i)}>
     <h3>{p.title}</h3>
     <p>{p.difficulty}{p.time ? ` · ${p.time}` : ''}</p>
     {selected === i && (
       <div>
-        <p><strong>Uses:</strong> {(p.materials_used || []).join(', ')}</p>
-        <p><strong>Tools:</strong> {(p.extra_tools || []).join(', ')}</p>
+        {p.overview && <p className="note">{p.overview}</p>}
+        {p.materials_used?.length > 0 && <p><strong>Uses:</strong> {p.materials_used.join(', ')}</p>}
+        {p.extra_tools?.length > 0 && <p><strong>Tools:</strong> {p.extra_tools.join(', ')}</p>}
         <ol>{(p.steps || []).map((s, j) => <li key={j}>{s}</li>)}</ol>
-        <p className="warning">{p.safety}</p>
+        {p.tips?.length > 0 && (
+          <>
+            <p><strong>Tips:</strong></p>
+            <ul>{p.tips.map((t, j) => <li key={j}>{t}</li>)}</ul>
+          </>
+        )}
+        {p.safety && <p className="warning">{p.safety}</p>}
+        {p.youtube_query && (
+          <a
+            className="btn-video"
+            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(p.youtube_query)}`}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(e) => e.stopPropagation()}
+          >
+            ▶ Watch tutorials on YouTube
+          </a>
+        )}
       </div>
     )}
   </div>
