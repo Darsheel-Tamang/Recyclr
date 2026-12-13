@@ -91,6 +91,7 @@ useEffect(() => {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Request failed')
       setResult(data)
+      console.log('RESULT:', data)
     } catch (err) {
       console.error(err)
       setError('Something went wrong. Please try again.')
@@ -154,19 +155,19 @@ useEffect(() => {
           )}
           <h2>Project ideas</h2>
           {result.projects.map((p, i) => (
-            <div className="card clickable" key={i} onClick={() => setSelected(selected === i ? null : i)}>
-              <h3>{p.title}</h3>
-              <p>{p.difficulty} · {p.time}</p>
-              {selected === i && (
-                <div>
-                  <p><strong>Uses:</strong> {p.materials_used.join(', ')}</p>
-                  <p><strong>Tools:</strong> {p.extra_tools.join(', ')}</p>
-                  <ol>{p.steps.map((s, j) => <li key={j}>{s}</li>)}</ol>
-                  <p className="warning"> {p.safety}</p>
-                </div>
-              )}
-            </div>
-          ))}
+  <div className="card clickable" key={i} onClick={() => setSelected(selected === i ? null : i)}>
+    <h3>{p.title}</h3>
+    <p>{p.difficulty}{p.time ? ` · ${p.time}` : ''}</p>
+    {selected === i && (
+      <div>
+        <p><strong>Uses:</strong> {(p.materials_used || []).join(', ')}</p>
+        <p><strong>Tools:</strong> {(p.extra_tools || []).join(', ')}</p>
+        <ol>{(p.steps || []).map((s, j) => <li key={j}>{s}</li>)}</ol>
+        <p className="warning">{p.safety}</p>
+      </div>
+    )}
+  </div>
+))}
         </>
       )}
     </div>
