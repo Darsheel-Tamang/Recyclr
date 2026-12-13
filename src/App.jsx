@@ -12,6 +12,13 @@ async function toBase64(file) {
   return canvas.toDataURL('image/jpeg', 0.8).split(',')[1]
 }
 
+const loadingMessages = [
+  'Looking at your items...',
+  'Checking what can be recycled...',
+  'Estimating weights...',
+  'Thinking up project ideas...',
+]
+
 export default function App() {
   const [image, setImage] = useState(null)
   const [file, setFile] = useState(null)
@@ -19,6 +26,26 @@ export default function App() {
   const [result, setResult] = useState(null)
   const [selected, setSelected] = useState(null)
   const [error, setError] = useState('')
+  const [msgIndex, setMsgIndex] = useState(0)
+
+useEffect(() => {
+  if (!loading) {
+    setMsgIndex(0)
+    return
+  }
+  const id = setInterval(() => {
+    setMsgIndex((i) => (i + 1) % loadingMessages.length)
+  }, 2500)
+  return () => clearInterval(id)
+}, [loading])
+
+function reset() {
+  setFile(null)
+  setImage(null)
+  setResult(null)
+  setSelected(null)
+  setError('')
+}
 
 function loadFile(f) {
   if (!f) return
@@ -31,6 +58,7 @@ function loadFile(f) {
 
 function handleFile(e) {
   loadFile(e.target.files[0])
+  e.target.value = ''
 }
 
 useEffect(() => {
@@ -83,8 +111,15 @@ useEffect(() => {
 
       {image && !result && (
         <button className="primary" onClick={analyze} disabled={loading}>
-          {loading ? 'Analyzing...' : 'Analyze my items'}
+         {loading ? loadingMessages[msgIndex] : 'Analyze my items'}
         </button>
+        
+      )}
+      
+      {image && !loading && (
+      <button className="secondary" onClick={reset}>
+      Try another photo
+      </button>
       )}
 
       {error && <p className="error">{error}</p>}
